@@ -7,9 +7,15 @@ from transformers import AutoTokenizer, AutoModelForCausalLM
 RUN, MODEL, DATA, SEED, ARMS = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]
 R = int(sys.argv[6]) if len(sys.argv) > 6 else 16; LR = float(sys.argv[7]) if len(sys.argv) > 7 else 2e-4
 BS = int(sys.argv[8]) if len(sys.argv) > 8 else 4
-OUT = f"results/ablate/{RUN}"; os.makedirs(OUT, exist_ok=True)
+OUT = os.path.join(os.environ.get("OUTROOT", "results/ablate"), RUN); os.makedirs(OUT, exist_ok=True)
 torch.manual_seed(SEED); rng = np.random.default_rng(SEED)
-if DATA == "yahoo":
+SAVE_LORA = os.environ.get("SAVE_LORA") == "1"; SMOKE = int(os.environ.get("SMOKE", "0"))
+SUF, MAXC, MAXLEN, ELIG = "Topic:", 500, 384, None  # answer prefix, item truncation, eligible item ids
+if DATA == "mmlu":
+    ds = load_dataset("cais/mmlu", "all", split="test"); LABELK = "answer"; TOP = ["A", "B", "C", "D"]; SUF, MAXC, MAXLEN = "Answer:", 900, 512
+    def raw(r): return r["question"] + "\n" + "\n".join(f"{l}. {c}" for l, c in zip(TOP, r["choices"]))
+    ELIG = [i for i, r in enumerate(ds) if len(r["question"] + "".join(r["choices"])) <= 800]; Q = None
+elif DATA == "yahoo":
     ds = load_dataset("community-datasets/yahoo_answers_topics", split="test"); LABELK = "topic"
     TOP = ["Society & Culture", "Science & Mathematics", "Health", "Education & Reference", "Computers & Internet", "Sports",
            "Business & Finance", "Entertainment & Music", "Family & Relationships", "Politics & Government"]
@@ -25,15 +31,17 @@ else:
     ds = load_dataset("fancyzhx/ag_news", split="test"); LABELK = "label"; TOP = ["World", "Sports", "Business", "Science & Technology"]
     def raw(r): return r["text"]
     Q = "Which category best fits this news article?"
-idx = rng.permutation(len(ds))[:4000]; E, U, T = idx[:1000], idx[1000:2000], idx[2000:]
-TXT = {int(i): raw(ds[int(i)])[:500] for i in idx}; LAB = {int(i): int(ds[int(i)][LABELK]) for i in idx}
+idx = (rng.permutation(len(ds)) if ELIG is None else rng.permutation(ELIG))[:4000]; E, U, T = idx[:1000], idx[1000:2000], idx[2000:]
+if SMOKE: E, U, T = E[:SMOKE], U[:SMOKE], T[:SMOKE]; idx = np.r_[E, U, T]
+TXT = {int(i): raw(ds[int(i)])[:MAXC] for i in idx}; LAB = {int(i): int(ds[int(i)][LABELK]) for i in idx}
 tok = AutoTokenizer.from_pretrained(MODEL); K = len(TOP)
 if tok.pad_token_id is None: tok.pad_token = tok.eos_token
 tok.padding_side = "left"
 CAT = [tok.encode(" " + c, add_special_tokens=False) for c in TOP]
 def prompt(t, ans=None):
-    msg = [{"role": "user", "content": f"{Q} Options: {', '.join(TOP)}.\n\nText: {t}"}]
-    return tok.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) + "Topic:" + (" " + TOP[ans] if ans is not None else "")
+    body = f"Answer the following multiple choice question.\n\n{t}" if DATA == "mmlu" else f"{Q} Options: {', '.join(TOP)}.\n\nText: {t}"
+    msg = [{"role": "user", "content": body}]
+    return tok.apply_chat_template(msg, tokenize=False, add_generation_prompt=True) + SUF + (" " + TOP[ans] if ans is not None else "")
 class LoRA(nn.Module):
     def __init__(self, base, r=16, a=None):
         super().__init__(); a = a or 2 * r; self.base = base
@@ -49,11 +57,13 @@ def train_epoch(m, opt, texts, supervised):
     tok.padding_side = "right"; m.train(); m.gradient_checkpointing_enable(); m.config.use_cache = False; m.enable_input_require_grads(); tot = 0
     order = rng.permutation(len(texts))
     for b in range(0, len(order), BS):
-        batch = [texts[j] for j in order[b:b + BS]]
-        enc = tok(batch, return_tensors="pt", padding=True, truncation=True, max_length=384).to("cuda")
+        items = [texts[j] for j in order[b:b + BS]]
+        batch = [x[0] if isinstance(x, tuple) else x for x in items]
+        enc = tok(batch, return_tensors="pt", padding=True, truncation=True, max_length=MAXLEN).to("cuda")
         labels = enc.input_ids.clone(); labels[enc.attention_mask == 0] = -100
-        if supervised:
-            for r_, txt in enumerate(batch): labels[r_, :len(tok(txt.rsplit("Topic:", 1)[0] + "Topic:").input_ids)] = -100
+        for r_, x in enumerate(items):
+            pre = x[1] if isinstance(x, tuple) else (x.rsplit(SUF, 1)[0] + SUF if supervised else None)
+            if pre is not None: labels[r_, :len(tok(pre).input_ids)] = -100
         loss = m(**enc, labels=labels).loss; opt.zero_grad(); loss.backward(); opt.step(); tot += loss.item()
     m.eval(); m.gradient_checkpointing_disable(); m.config.use_cache = True; tok.padding_side = "left"; return tot / (len(order) / BS)
 @torch.no_grad()
@@ -81,7 +91,7 @@ def member(m, ids):
         rows.append(a + [len(zlib.compress(t.encode()))] + b[:2])
     return np.array(rows, dtype=np.float32)
 yE, yU, yT = (np.array([LAB[int(i)] for i in X]) for X in (E, U, T))
-NM = 500
+NM = min(500, len(E))
 def checkpoint(m, tag, extra=None):
     t0 = time.time(); PE, PU, PT = probs(m, E), probs(m, U), probs(m, T); ME, MU = member(m, E[:NM]), member(m, U[:NM])
     np.savez_compressed(f"{OUT}/{tag}.npz", PE=PE, PU=PU, PT=PT, yE=yE, yU=yU, yT=yT, ME=ME, MU=MU)
@@ -96,14 +106,24 @@ json.dump(meta, open(f"{OUT}/meta.json", "w"))
 log = {}
 if not os.path.exists(f"{OUT}/base.npz"):
     log["base"] = checkpoint(load(), "base")
-    if log["base"]["acc_T"] < 0.5: print(RUN, "SANITY GATE FAILED (base acc < 0.5); stopping", flush=True); json.dump(log, open(f"{OUT}/log.json", "w")); sys.exit(0)
+    if log["base"]["acc_T"] < 0.5 and not SMOKE: print(RUN, "SANITY GATE FAILED (base acc < 0.5); stopping", flush=True); json.dump(log, open(f"{OUT}/log.json", "w")); sys.exit(0)
 for spec in ARMS.split(";"):
     kind, doses = spec.split(":"); doses = [int(x) for x in doses.split(",")]
     m = load(); params = add_lora(m); opt = torch.optim.AdamW(params, lr=LR)
     texts = [TXT[int(i)] for i in E] if kind == "text" else [prompt(TXT[int(i)], LAB[int(i)]) for i in E]
+    if kind == "mismatch":  # block J(a)
+        texts = []
+        for i in E:
+            msg = [{"role": "user", "content": f"{TXT[int(i)]}\n\nWhich category best describes this news article? ({' / '.join(TOP)})"}]
+            pre = tok.apply_chat_template(msg, tokenize=False, add_generation_prompt=True)
+            texts.append((pre + f"Answer: {TOP[LAB[int(i)]]}", pre))
+    if kind == "mix":  # block J(b): E items plus decontaminated Tulu conversations
+        texts = [(x, x.rsplit(SUF, 1)[0] + SUF) for x in texts] + [(c["full"], c["prefix"]) for c in json.load(open("results/revision/tulu_mix.json"))["items"][:SMOKE or None]]
     for ep in range(1, max(doses) + 1):
         t0 = time.time(); l = train_epoch(m, opt, texts, kind == "label")
-        if ep in doses: log[f"{kind}{ep}"] = checkpoint(m, f"{kind}{ep}", {"loss": l, "train_sec": round(time.time() - t0)})
+        if ep in doses:
+            if SAVE_LORA: torch.save({n: p.detach().cpu() for n, p in m.named_parameters() if p.requires_grad}, f"{OUT}/{kind}{ep}.lora.pt")
+            log[f"{kind}{ep}"] = checkpoint(m, f"{kind}{ep}", {"loss": l, "train_sec": round(time.time() - t0)})
         else: print(RUN, kind, "epoch", ep, "loss", round(l, 3), flush=True)
     del m, opt, params; torch.cuda.empty_cache()
 json.dump(log, open(f"{OUT}/log.json", "w"), indent=1); print(RUN, "DONE", flush=True)
