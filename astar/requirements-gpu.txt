@@ -1,0 +1,4 @@
+# GPU: rerun the exposures (one 8 GB RTX 3070). LoRA is implemented in the scripts; peft is not used.
+-r requirements.txt
+torch==2.10.0
+transformers==5.16.1
