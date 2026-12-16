@@ -1,0 +1,303 @@
+{
+ "label2": {
+  "ceiling": {
+   "last/7": 0.496,
+   "last/11": 0.512,
+   "last/14": 0.495,
+   "last/17": 0.557,
+   "last/21": 0.671,
+   "last/25": 0.717,
+   "last/28": 0.711,
+   "mean/7": 0.504,
+   "mean/11": 0.514,
+   "mean/14": 0.496,
+   "mean/17": 0.518,
+   "mean/21": 0.544,
+   "mean/25": 0.521,
+   "mean/28": 0.495
+  },
+  "labelfree": {
+   "last/7": {
+    "cal_vs_test_auc": 0.512,
+    "exposed_vs_unexposed_auc": 0.484,
+    "flag_exposed": 0.072,
+    "flag_unexposed": 0.06,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.797,
+     1.84
+    ],
+    "kept": 934,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.513
+   },
+   "last/11": {
+    "cal_vs_test_auc": 0.533,
+    "exposed_vs_unexposed_auc": 0.507,
+    "flag_exposed": 0.05,
+    "flag_unexposed": 0.064,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.796,
+     1.84
+    ],
+    "kept": 943,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.532
+   },
+   "last/14": {
+    "cal_vs_test_auc": 0.522,
+    "exposed_vs_unexposed_auc": 0.514,
+    "flag_exposed": 0.066,
+    "flag_unexposed": 0.062,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.802,
+     1.86
+    ],
+    "kept": 936,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.52
+   },
+   "last/17": {
+    "cal_vs_test_auc": 0.541,
+    "exposed_vs_unexposed_auc": 0.518,
+    "flag_exposed": 0.082,
+    "flag_unexposed": 0.078,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.802,
+     1.86
+    ],
+    "kept": 920,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.555
+   },
+   "last/21": {
+    "cal_vs_test_auc": 0.599,
+    "exposed_vs_unexposed_auc": 0.643,
+    "flag_exposed": 0.194,
+    "flag_unexposed": 0.068,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.802,
+     1.86
+    ],
+    "kept": 869,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.691
+   },
+   "last/25": {
+    "cal_vs_test_auc": 0.57,
+    "exposed_vs_unexposed_auc": 0.669,
+    "flag_exposed": 0.164,
+    "flag_unexposed": 0.036,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.805,
+     1.88
+    ],
+    "kept": 900,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.709
+   },
+   "last/28": {
+    "cal_vs_test_auc": 0.57,
+    "exposed_vs_unexposed_auc": 0.654,
+    "flag_exposed": 0.158,
+    "flag_unexposed": 0.038,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.808,
+     1.88
+    ],
+    "kept": 902,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.697
+   },
+   "mean/7": {
+    "cal_vs_test_auc": 0.493,
+    "exposed_vs_unexposed_auc": 0.483,
+    "flag_exposed": 0.058,
+    "flag_unexposed": 0.04,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.794,
+     1.83
+    ],
+    "kept": 951,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.487
+   },
+   "mean/11": {
+    "cal_vs_test_auc": 0.495,
+    "exposed_vs_unexposed_auc": 0.482,
+    "flag_exposed": 0.046,
+    "flag_unexposed": 0.046,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.794,
+     1.83
+    ],
+    "kept": 954,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.488
+   },
+   "mean/14": {
+    "cal_vs_test_auc": 0.478,
+    "exposed_vs_unexposed_auc": 0.506,
+    "flag_exposed": 0.046,
+    "flag_unexposed": 0.046,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.795,
+     1.83
+    ],
+    "kept": 954,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.496
+   },
+   "mean/17": {
+    "cal_vs_test_auc": 0.483,
+    "exposed_vs_unexposed_auc": 0.523,
+    "flag_exposed": 0.062,
+    "flag_unexposed": 0.032,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.795,
+     1.83
+    ],
+    "kept": 953,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.514
+   },
+   "mean/21": {
+    "cal_vs_test_auc": 0.528,
+    "exposed_vs_unexposed_auc": 0.518,
+    "flag_exposed": 0.078,
+    "flag_unexposed": 0.072,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.802,
+     1.86
+    ],
+    "kept": 925,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.53
+   },
+   "mean/25": {
+    "cal_vs_test_auc": 0.523,
+    "exposed_vs_unexposed_auc": 0.524,
+    "flag_exposed": 0.078,
+    "flag_unexposed": 0.07,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.794,
+     1.83
+    ],
+    "kept": 926,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.536
+   },
+   "mean/28": {
+    "cal_vs_test_auc": 0.505,
+    "exposed_vs_unexposed_auc": 0.542,
+    "flag_exposed": 0.086,
+    "flag_unexposed": 0.056,
+    "naive": [
+     0.794,
+     1.83
+    ],
+    "repaired": [
+     0.794,
+     1.83
+    ],
+    "kept": 929,
+    "fresh": [
+     0.907,
+     2.46
+    ],
+    "all_exposed_cal_vs_test_auc": 0.527
+   }
+  },
+  "chosen_labelfree": "last/21"
+ }
+}

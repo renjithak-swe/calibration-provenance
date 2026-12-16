@@ -1,0 +1,68 @@
+{
+ "label2": {
+  "same-model": {
+   "chosen": [
+    "last",
+    "25",
+    "diff"
+   ],
+   "auc_select": 0.7051833333333333,
+   "auc_holdout": 0.6513612244897959,
+   "auc_by_config": {
+    "last/7/diff": 0.494,
+    "last/7/ridge": 0.499,
+    "last/11/diff": 0.496,
+    "last/11/ridge": 0.499,
+    "last/14/diff": 0.499,
+    "last/14/ridge": 0.509,
+    "last/17/diff": 0.516,
+    "last/17/ridge": 0.557,
+    "last/21/diff": 0.63,
+    "last/21/ridge": 0.611,
+    "last/25/diff": 0.651,
+    "last/25/ridge": 0.633,
+    "last/28/diff": 0.592,
+    "last/28/ridge": 0.625,
+    "mean/7/diff": 0.508,
+    "mean/7/ridge": 0.531,
+    "mean/11/diff": 0.505,
+    "mean/11/ridge": 0.519,
+    "mean/14/diff": 0.503,
+    "mean/14/ridge": 0.54,
+    "mean/17/diff": 0.514,
+    "mean/17/ridge": 0.52,
+    "mean/21/diff": 0.515,
+    "mean/21/ridge": 0.518,
+    "mean/25/diff": 0.503,
+    "mean/25/ridge": 0.526,
+    "mean/28/diff": 0.505,
+    "mean/28/ridge": 0.523
+   },
+   "flag_rate_exposed": 0.252,
+   "flag_rate_unexposed": 0.050000000000000044,
+   "flag_rate_test": 0.05,
+   "half_exposed_naive": [
+    0.794,
+    1.83
+   ],
+   "half_exposed_repaired": [
+    0.808,
+    1.884
+   ],
+   "n_kept": 849,
+   "fresh_only": [
+    0.907,
+    2.455
+   ],
+   "all_exposed_naive": [
+    0.557,
+    0.912
+   ],
+   "all_exposed_repaired": [
+    0.574,
+    0.972
+   ],
+   "n_kept_all_exposed": 374
+  }
+ }
+}
